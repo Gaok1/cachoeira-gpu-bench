@@ -1,0 +1,346 @@
+{
+  "adapter": {
+    "name": "AMD Radeon RX 9060 XT (RADV GFX1200)",
+    "driver": "radv",
+    "driver_info": "Mesa 26.1.8",
+    "backend": "Vulkan",
+    "device_type": "DiscreteGpu",
+    "vendor": 4098,
+    "device": 30096
+  },
+  "resolution": [
+    1920,
+    1080
+  ],
+  "internal_resolution": [
+    1920,
+    1080
+  ],
+  "preset": "alto",
+  "frames": 120,
+  "avg_fps": 67.01942,
+  "low1_fps": 30.848726,
+  "cpu_frame_ms": 14.921049,
+  "cpu_encode_ms": 0.39888892,
+  "gpu_frame_ms": 10.751246,
+  "gpu_modules_ms": [
+    [
+      "terrain",
+      4.3109627
+    ],
+    [
+      "atmosphere",
+      2.1045287
+    ],
+    [
+      "water",
+      1.4082726
+    ],
+    [
+      "waterfall",
+      0.9477147
+    ],
+    [
+      "vegetation",
+      0.7461126
+    ],
+    [
+      "post",
+      0.6149693
+    ],
+    [
+      "mirror",
+      0.016369747
+    ],
+    [
+      "compute",
+      0.0064773117
+    ]
+  ],
+  "gpu_stages_ms": [
+    [
+      "frame",
+      10.751246
+    ],
+    [
+      "opaque",
+      3.33478
+    ],
+    [
+      "transparent",
+      1.555232
+    ],
+    [
+      "refl_mirror",
+      1.396027
+    ],
+    [
+      "compute",
+      1.090667
+    ],
+    [
+      "post",
+      1.0141191
+    ],
+    [
+      "refl_water",
+      0.89670646
+    ],
+    [
+      "cube",
+      0.56143045
+    ],
+    [
+      "shadow",
+      0.55140775
+    ],
+    [
+      "after_opaque",
+      0.1739523
+    ],
+    [
+      "copy",
+      0.16570358
+    ]
+  ],
+  "gpu_details_ms": [
+    [
+      "atmosphere:clouds",
+      0.46588585
+    ],
+    [
+      "atmosphere:fog_march",
+      0.45468268
+    ],
+    [
+      "waterfall:sim",
+      0.37337628
+    ],
+    [
+      "waterfall:particles",
+      0.36229548
+    ],
+    [
+      "vegetation:rocks",
+      0.32832304
+    ],
+    [
+      "post:ssao",
+      0.15208775
+    ],
+    [
+      "post:bloom",
+      0.10713411
+    ],
+    [
+      "post:fxaa",
+      0.10528304
+    ],
+    [
+      "water:fft",
+      0.098080695
+    ],
+    [
+      "post:tonemap",
+      0.08617679
+    ],
+    [
+      "atmosphere:fog_composite",
+      0.082178816
+    ],
+    [
+      "post:final",
+      0.078162335
+    ],
+    [
+      "waterfall:river",
+      0.071412444
+    ],
+    [
+      "waterfall:sheet",
+      0.06873311
+    ],
+    [
+      "post:exposure",
+      0.061750256
+    ],
+    [
+      "atmosphere:sky_cube",
+      0.032619163
+    ],
+    [
+      "atmosphere:cloud_shadow",
+      0.023085717
+    ],
+    [
+      "water:ripples",
+      0.016386222
+    ],
+    [
+      "vegetation:rocks_cull",
+      0.012118324
+    ],
+    [
+      "waterfall:mist",
+      0.011294791
+    ],
+    [
+      "water:caustics",
+      0.0097105885
+    ],
+    [
+      "vegetation:grass_gen",
+      0.0033102522
+    ],
+    [
+      "mirror:monolith",
+      0.0028050418
+    ],
+    [
+      "vegetation:grass",
+      0.0019885714
+    ],
+    [
+      "waterfall:pool",
+      0.00092874066
+    ],
+    [
+      "mirror:spheres",
+      0.00022487377
+    ],
+    [
+      "mirror:contact_ao",
+      0.00016168065
+    ]
+  ],
+  "module_stats": [
+    [
+      "terrain",
+      {
+        "triangles": 1257982,
+        "instances": 7383,
+        "particles": 0,
+        "draw_calls": 28,
+        "dispatches": 0,
+        "vram_bytes": 318999773
+      }
+    ],
+    [
+      "water",
+      {
+        "triangles": 981120,
+        "instances": 0,
+        "particles": 0,
+        "draw_calls": 2,
+        "dispatches": 37,
+        "vram_bytes": 17257024
+      }
+    ],
+    [
+      "waterfall",
+      {
+        "triangles": 1303378,
+        "instances": 0,
+        "particles": 500000,
+        "draw_calls": 11,
+        "dispatches": 1,
+        "vram_bytes": 16777824
+      }
+    ],
+    [
+      "vegetation",
+      {
+        "triangles": 871640,
+        "instances": 13646,
+        "particles": 0,
+        "draw_calls": 28,
+        "dispatches": 1,
+        "vram_bytes": 42813264
+      }
+    ],
+    [
+      "mirror",
+      {
+        "triangles": 196958,
+        "instances": 11,
+        "particles": 0,
+        "draw_calls": 11,
+        "dispatches": 0,
+        "vram_bytes": 311000
+      }
+    ],
+    [
+      "atmosphere",
+      {
+        "triangles": 5,
+        "instances": 0,
+        "particles": 0,
+        "draw_calls": 5,
+        "dispatches": 2,
+        "vram_bytes": 26319856
+      }
+    ],
+    [
+      "compute",
+      {
+        "triangles": 0,
+        "instances": 0,
+        "particles": 0,
+        "draw_calls": 0,
+        "dispatches": 0,
+        "vram_bytes": 1048576
+      }
+    ],
+    [
+      "post",
+      {
+        "triangles": 18,
+        "instances": 0,
+        "particles": 0,
+        "draw_calls": 18,
+        "dispatches": 2,
+        "vram_bytes": 38707072
+      }
+    ]
+  ],
+  "total_stats": {
+    "triangles": 4611101,
+    "instances": 21040,
+    "particles": 500000,
+    "draw_calls": 103,
+    "dispatches": 43,
+    "vram_bytes": 625880005
+  },
+  "vram_used_mb": 4270.5273,
+  "vram_total_mb": 16304.0,
+  "sensors": {
+    "t": 0.0,
+    "available": true,
+    "card": "card1",
+    "temp_edge_c": 52.0,
+    "temp_junction_c": 73.0,
+    "temp_mem_c": 56.0,
+    "power_w": 167.0,
+    "power_cap_w": 182.0,
+    "sclk_mhz": 3095.0,
+    "mclk_mhz": 1258.0,
+    "fan_rpm": 573.0,
+    "fan_percent": 14.90196,
+    "busy_percent": 100.0,
+    "vram_used_bytes": 4477972480,
+    "vram_total_bytes": 17095983104,
+    "pcie": "16.0GT/s, x16 616Mhz"
+  },
+  "validation_errors": 0,
+  "oom_errors": 0,
+  "screenshots": [
+    "docs/screenshots/overview.webp",
+    "docs/screenshots/waterfall.webp",
+    "docs/screenshots/lake.webp",
+    "docs/screenshots/mirror.webp",
+    "docs/screenshots/spheres.webp",
+    "docs/screenshots/grass.webp",
+    "docs/screenshots/canyon.webp"
+  ],
+  "bench": null
+}

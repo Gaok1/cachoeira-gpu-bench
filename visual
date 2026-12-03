@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")/cachoeira"
+printf -v visual_command '%q ' cargo run --release --locked -- "$@"
+exec nix-shell --run "$visual_command"
