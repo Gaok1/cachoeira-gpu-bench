@@ -1,7 +1,7 @@
 //! Mixagem estéreo da cena, com decodificação e saída fora da thread de render.
 
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
@@ -51,23 +51,11 @@ impl AmbientAudio {
     }
 
     fn start(&mut self) -> Result<()> {
-        let mut player = Command::new("pw-play")
-            .args([
-                "--raw",
-                "--format",
-                "f32",
-                "--rate",
-                "48000",
-                "--channels",
-                "2",
-                "--properties",
-                r#"{ application.name = "Cachoeira GPU Bench" node.name = "cachoeira-ambiente" media.name = "Cachoeira" }"#,
-                "-",
-            ])
+        let mut player = playback_command()
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .spawn()
-            .context("iniciar a saída PipeWire")?;
+            .context("start the ambient audio player")?;
         let input = player.stdin.take().expect("stdin configurado como pipe");
         self.player = Some(player);
         let controls = Arc::clone(&self.controls);
@@ -122,6 +110,65 @@ impl Drop for AmbientAudio {
     }
 }
 
+fn audio_command(program: &str) -> Command {
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let mut command = Command::new(program);
+        command.creation_flags(CREATE_NO_WINDOW);
+        command
+    }
+    #[cfg(not(target_os = "windows"))]
+    Command::new(program)
+}
+
+#[cfg(target_os = "windows")]
+fn playback_command() -> Command {
+    let mut command = audio_command("ffplay");
+    command.args([
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-nodisp",
+        "-autoexit",
+        "-f",
+        "f32le",
+        "-sample_rate",
+        "48000",
+        "-ch_layout",
+        "stereo",
+        "-i",
+        "pipe:0",
+    ]);
+    command
+}
+
+#[cfg(not(target_os = "windows"))]
+fn playback_command() -> Command {
+    let mut command = audio_command("pw-play");
+    command.args([
+        "--raw", "--format", "f32", "--rate", "48000", "--channels", "2",
+        "--properties",
+        r#"{ application.name = "Cachoeira GPU Bench" node.name = "cachoeira-ambiente" media.name = "Cachoeira" }"#,
+        "-",
+    ]);
+    command
+}
+
+fn audio_assets_dir() -> PathBuf {
+    // Release archives keep assets next to the executable, independently of the working directory.
+    if let Ok(executable) = std::env::current_exe()
+        && let Some(parent) = executable.parent()
+    {
+        let bundled = parent.join("assets");
+        if bundled.is_dir() {
+            return bundled;
+        }
+    }
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets")
+}
+
 fn scene_gains(camera: Vec3, world: &World, settings: &Settings) -> [f32; TRACKS.len()] {
     let ground = world.height_at(camera.x, camera.z);
     let height = (camera.y - ground).max(0.0);
@@ -173,11 +220,9 @@ struct Track {
 }
 
 impl Track {
-    fn load(name: &str) -> Result<Self> {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("assets")
-            .join(name);
-        let out = Command::new("ffmpeg")
+    fn load(path: &std::path::Path) -> Result<Self> {
+        let name = path.display();
+        let out = audio_command("ffmpeg")
             .args(["-nostdin", "-v", "error", "-i"])
             .arg(path)
             .args(["-f", "f32le", "-ar", "48000", "-ac", "2", "pipe:1"])
@@ -232,11 +277,12 @@ impl Track {
 
 fn play(mut output: impl Write, controls: &Controls) -> io::Result<()> {
     let mut tracks = Vec::new();
+    let assets = audio_assets_dir();
     for (i, name) in TRACKS.iter().enumerate() {
         if controls.stopping.load(Relaxed) {
             return Ok(());
         }
-        match Track::load(name) {
+        match Track::load(&assets.join(name)) {
             Ok(track) => tracks.push((i, track)),
             Err(err) => log::warn!("{err:#}"),
         }

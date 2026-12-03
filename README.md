@@ -4,7 +4,11 @@ A GPU benchmark and stress test for Linux, built in Rust with wgpu and egui. Its
 
 ![Wide view of the canyon with a lake and a waterfall in the distance](docs/screenshots/overview.webp)
 
-## Getting started
+## Downloads
+
+[GitHub Releases](https://github.com/Gaok1/cachoeira-gpu-bench/releases) provides prebuilt Linux and Windows x64 archives. Each contains the executable and its audio files. See [how to run a release](docs/running-a-release.md) for system requirements.
+
+## Building from source
 
 Tested on NixOS with Rust 1.98, Vulkan, and PipeWire. You need Nix with `nix-shell`, Rust with Cargo, and a Vulkan driver. The launcher loads the system libraries, FFmpeg, and the audio player through `nix-shell`. The window supports Wayland and X11.
 
@@ -71,3 +75,7 @@ Run the tests from the repository root:
 ```bash
 nix-shell cachoeira/shell.nix --run 'cargo test --manifest-path cachoeira/Cargo.toml --release --locked'
 ```
+
+## CI and releases
+
+[GitHub Actions](https://github.com/Gaok1/cachoeira-gpu-bench/actions) runs tests, builds the app, and uploads packages for Linux and Windows x64 on pushes to `main` and on pull requests. Push a version tag such as `v0.1.0` to publish both packages and their SHA-256 checksums as a GitHub Release.
