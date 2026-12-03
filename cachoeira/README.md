@@ -1,92 +1,86 @@
 # Cachoeira · GPU Bench
 
-Cena pesada em tempo real (vale com cachoeira, lago com ondas FFT, espelho monólito, esferas
-cromadas, grama, rochas, céu volumétrico) para estressar e medir a GPU, com painel para
-ligar/desligar e escalar cada recurso, gráficos ao vivo e modo benchmark com pontuação.
-Rust + wgpu 30 (Vulkan) + egui 0.38.
+A demanding real-time scene for benchmarking and stress-testing the GPU. It features a waterfall, a lake with FFT waves, a mirrored monolith, chrome spheres, grass, rocks, and a volumetric sky. The interface lets you toggle and tune each effect, watch live charts, and run a scored benchmark.
 
-## Rodar
+Built with Rust, wgpu 30 (Vulkan), and egui 0.38. See the [repository README](../README.md) for setup and screenshots.
+
+## Running the app
+
+From the repository root:
 
 ```bash
-cd ~/Pessoal/gpu-stress
-./visual                       # janela (nix-shell + cargo run --release)
-./visual --preset ultra        # preset inicial: baixo, medio, alto (padrão), ultra, extremo, insano
+./visual
+./visual --preset ultra
 ./visual --set render.render_scale=1.5 --set water.fft_size=512
 ```
 
-A janela abre na câmera **Cinemática**: um voo em laço (~2 min) que chega alto pelo sul, rasa a
-grama, contorna as esferas, cruza o lago rente à água até a base da cachoeira, sobe pelo paredão,
-sobrevoa o rio e o cânion, volta pelo lip e passa pelo espelho. É o mesmo caminho do benchmark.
-Botão direito (arrastar) ou WASD/Q/E assume a câmera (vira Livre); C volta a ciclar.
+The presets are `baixo` (Low), `medio` (Medium), `alto` (High, the default), `ultra` (Ultra), `extremo` (Extreme), and `insano` (Insane).
 
-## Atalhos
+The app opens in cinematic mode. The roughly two-minute loop approaches from high above the south, skims the grass, circles the spheres, and crosses the lake near the waterline. It climbs the cliff at the waterfall, flies over the river and canyon, then returns over the top of the falls and passes the mirror. The benchmark follows the same route. Drag with the right mouse button or use the movement keys to take control of the camera.
 
-| Tecla | Ação |
-|---|---|
-| C | cicla câmera: Cinemática → Órbita → Livre |
-| botão direito + mouse | olhar (passa para a câmera Livre) |
-| W A S D / Q E / Shift | mover / descer-subir / correr (passa para a Livre) |
-| roda do mouse | velocidade da câmera livre (na Órbita: zoom) |
-| 1–7 | shots fixos: overview, waterfall, lake, mirror, spheres, grass, canyon |
-| P | pausa o tempo da animação (a GPU continua renderizando) |
-| B | inicia benchmark |
-| F1 | mostra/oculta a UI |
-| F8 | ativa/desativa o som ambiente |
-| F11 | tela cheia |
-| F12 | screenshot (`~/Pictures/cachoeira/`) |
-| Esc | sai do benchmark / tela cheia / fecha janelas da UI |
+## Controls
 
-## O que cada seção da UI estressa
+| Key | Action |
+| --- | --- |
+| `C` | Cycle through cinematic, orbit, and free camera modes |
+| Right mouse button + mouse movement | Look around and switch to free camera mode |
+| `W A S D` / `Q E` / `Shift` | Move / descend or climb / move faster |
+| Mouse wheel | Adjust movement speed in free camera mode or zoom in orbit mode |
+| `1`–`7` | Jump to the overview, waterfall, lake, mirror, spheres, grass, or canyon |
+| `P` | Pause the animation while the GPU continues rendering |
+| `B` | Start the benchmark |
+| `F1` | Show or hide the interface |
+| `F8` | Mute or unmute ambient audio |
+| `F11` | Toggle fullscreen |
+| `F12` | Save a screenshot to `~/Pictures/cachoeira/` |
+| `Esc` | Stop the benchmark or exit fullscreen |
 
-Cada controle tem tooltip com o recurso da GPU que ele carrega (ALU, texturas/TMU, banda de VRAM,
-geometria, fill-rate/ROP, compute). O cabeçalho de cada seção mostra os ms de GPU daquela área.
+## GPU load by section
 
-| Seção | O que mexe | Estressa |
-|---|---|---|
-| Geral | hora do dia, vento, câmera, FOV, wireframe | — (visual) |
-| Renderização | escala interna (até 2× = 4× pixels), repetição da cena (redesenha todo o opaco N vezes), present mode, limite de FPS | fill-rate, geometria, tudo |
-| Geometria | grade do terreno (até 4096², ~33 M tri), LOD, distância; rochas (até 200 mil, subdivisão), grama (até 4 M lâminas geradas por compute a cada frame) | geometria, compute |
-| Texturas | resolução das texturas procedurais (até 8K, GB de VRAM), anisotropia, camadas por pixel, POM, triplanar, ruído de detalhe | TMU, banda de VRAM, ALU |
-| Iluminação & Sombras | resolução do shadow map (até 8192), cascatas, PCF, distância | geometria, TMU |
-| Reflexos & Espelho | reflexo planar da água e do espelho (re-renderizam a cena), cubemap dinâmico (6 faces), esferas extras, rebatidas, amostras de env | geometria, TMU, ALU |
-| Água | FFT (até 1024², 3 cascatas), malha, refração, cáusticas, espuma, ondulações | compute, TMU, ALU |
-| Cachoeira | partículas (até 4 M simuladas em compute), tamanho (overdraw), subpassos, camadas da lâmina, névoa | compute, fill-rate, ALU |
-| Atmosfera | passos do céu, nuvens volumétricas, névoa volumétrica/god rays, ruído 3D | ALU, TMU |
-| Pós-processamento | SSAO, bloom, DOF, motion blur, auto-exposição, FXAA/CAS | TMU, ALU |
-| Compute puro | burner FMA (carga %) e VRAM ballast (aloca e varre até ~12 GB) | ALU, banda de VRAM |
-| Segurança | limite de temperatura (junção), proteção automática | — |
+Tooltips identify which GPU resources each setting stresses. Section headers show GPU timings for that part of the scene.
 
-O painel direito mostra FPS/frametime (1% low), GPU por área, temperaturas, potência, clocks,
-ventoinha, uso e VRAM. O preset **Insano** (4K interno, tudo no máximo) roda a poucos FPS e deixa o
-desktop engasgando enquanto estiver ativo: é para fritar, não para usar a UI.
+| Section | Settings | Main GPU load |
+| --- | --- | --- |
+| General | Time of day, wind, camera, field of view, wireframe | Visual settings |
+| Rendering | Internal resolution (up to 2× in each dimension, or 4× the pixels), opaque scene redraws, present mode, FPS cap | Fill rate, geometry |
+| Geometry | Terrain grid (up to 4096², about 33 million triangles), level of detail, draw distance, up to 200,000 rocks, up to 4 million grass blades generated per frame | Geometry, compute |
+| Textures | Procedural textures up to 8K, anisotropic filtering, layers per pixel, parallax occlusion mapping, triplanar mapping, detail noise | Texture units, VRAM bandwidth, shader arithmetic |
+| Lighting & shadows | Shadow maps up to 8192 pixels per side, cascades, PCF filtering, draw distance | Geometry, texture units |
+| Reflections & mirror | Planar lake and mirror reflections that redraw the scene, dynamic six-face cubemap, extra spheres, reflection bounces, environment samples | Geometry, texture units, shader arithmetic |
+| Water | FFT waves up to 1024² across three cascades, mesh, refraction, caustics, foam, ripples | Compute, texture units, shader arithmetic |
+| Waterfall | Up to 4 million particles simulated on the GPU, particle size, simulation substeps, falling-water layers, mist | Compute, fill rate, shader arithmetic |
+| Atmosphere | Sky sampling steps, volumetric clouds and fog, light shafts, 3D noise | Shader arithmetic, texture units |
+| Post-processing | SSAO, bloom, depth of field, motion blur, auto exposure, FXAA, CAS sharpening | Texture units, shader arithmetic |
+| Compute stress | Fused multiply-add workload with adjustable load, VRAM ballast that allocates and sweeps up to about 12 GB | Shader arithmetic, VRAM bandwidth |
+| Thermal protection | GPU junction temperature limit and automatic throttling | — |
 
-## CLI
+The right panel shows FPS, frame times, 1% lows, GPU timings by section, temperature, power, clock speeds, fan speed, utilization, and VRAM usage. The Insane preset (`insano`) uses a 2× internal render scale and puts the GPU under sustained load. Expect low frame rates and a less responsive desktop while it runs.
 
-```
-cachoeira [--preset P] [--set k=v ...] [--width W --height H] [--adapter SUBSTR] [--backend vulkan|gl|auto]
-cachoeira --headless [--width 1920 --height 1080] [--preset alto] [--set k=v ...]
-          [--frames 120] [--warmup 30] [--shot NOME|all|a,b,cine@T] [--screenshot ARQUIVO.png | DIR]
-          [--ui] [--bench SEGUNDOS] [--json RELATORIO.json] [--time T] [--list-settings]
+## CLI reference
+
+```text
+cachoeira [--preset PRESET] [--set KEY=VALUE ...] [--width W --height H]
+          [--adapter SUBSTRING] [--backend vulkan|gl|auto]
+cachoeira --headless [--width 1920 --height 1080] [--preset alto]
+          [--set KEY=VALUE ...] [--frames 120] [--warmup 30]
+          [--shot NAME|all|a,b,cine@T] [--screenshot FILE.png | DIR]
+          [--ui] [--bench SECONDS] [--json REPORT.json] [--time T] [--list-settings]
 ```
 
-- `--set chave.pontuada=valor` troca qualquer campo (`--list-settings` imprime o JSON com todas as chaves).
-- `--shot all --screenshot DIR/` grava `DIR/<shot>.png`; `--shot cine@40,cine@90` fotografa o voo
-  cinemático nesses instantes (s).
-- `--bench 60` roda o benchmark no caminho cinemático e inclui no relatório (stdout e `--json`).
-- Headless sai com código 2 se houve erro de validação do wgpu ou de compilação de shader.
-- Resultados de benchmark: `~/.local/share/cachoeira/results.json` (respeita `XDG_DATA_HOME`;
-  use um diretório temporário em testes para não sujar o histórico).
-- Testes de UI: `CACHOEIRA_UI_DEMO=result|history|config|bench|stress|sections` com `--headless --ui`
-  abre a janela/overlay correspondente no 1º frame.
+- `--set dotted.key=value` overrides a setting. `--list-settings` prints all settings as JSON.
+- `--shot all --screenshot DIR/` writes `DIR/<shot>.png`. Use `--shot cine@40,cine@90` to capture the cinematic route at 40 and 90 seconds.
+- `--bench 60` runs the timed cinematic benchmark and includes the result in the report. Use `--json` to save it.
+- Headless mode exits with code 2 if it encounters a wgpu validation or shader compilation error.
+- Benchmark history is saved to `~/.local/share/cachoeira/results.json`. Set `XDG_DATA_HOME` to a temporary directory to keep test runs out of your regular history.
+- To capture a UI state, set `CACHOEIRA_UI_DEMO=result|history|config|bench|stress|sections` and use `--headless --ui`. The selected panel opens on the first frame.
 
-Na janela, o áudio ambiente acompanha a câmera. A queda e a água ganham volume
-quando você se aproxima, e o farfalhar da grama e das folhas acompanha o vento
-da vegetação. F8 silencia ou reativa a mistura. O launcher fornece FFmpeg e
-PipeWire, e o modo headless é silencioso.
+## Ambient audio
 
-Os efeitos vieram do ElevenLabs Explorar: [queda](https://elevenlabs.io/app/sound-effects?audioId=uRdo8fNUrVbJlVFr35GI),
-[água](https://elevenlabs.io/app/sound-effects?audioId=5JCsJo0qe6zEgU3yaFwM),
-[vento](https://elevenlabs.io/app/sound-effects?audioId=qKzmUlBJnBnE2MMweL5t),
-[grama](https://elevenlabs.io/app/sound-effects?audioId=MmFnPQLbPVbosOxS2Buq),
-[folhas](https://elevenlabs.io/app/sound-effects?audioId=B0P4BtC3n3Gqck9gbcPV) e
-[pássaros](https://elevenlabs.io/app/sound-effects?audioId=Es9krJCqSXeEbX3XT1sh).
+The waterfall and lake sound louder up close and stay audible at a distance. Grass and leaves rustle with the wind. Press `F8` to mute or unmute the mix. The launcher provides FFmpeg and PipeWire for playback. Headless runs are silent.
+
+The effects come from ElevenLabs Explore: [waterfall](https://elevenlabs.io/app/sound-effects?audioId=uRdo8fNUrVbJlVFr35GI),
+[running water](https://elevenlabs.io/app/sound-effects?audioId=5JCsJo0qe6zEgU3yaFwM),
+[wind](https://elevenlabs.io/app/sound-effects?audioId=qKzmUlBJnBnE2MMweL5t),
+[grass](https://elevenlabs.io/app/sound-effects?audioId=MmFnPQLbPVbosOxS2Buq),
+[leaves](https://elevenlabs.io/app/sound-effects?audioId=B0P4BtC3n3Gqck9gbcPV),
+and [birds](https://elevenlabs.io/app/sound-effects?audioId=Es9krJCqSXeEbX3XT1sh).

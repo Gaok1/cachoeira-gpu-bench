@@ -1,12 +1,12 @@
 # Cachoeira · GPU Bench
 
-Benchmark e teste de estresse de GPU para Linux, feito em Rust com wgpu e egui. A cena em tempo real percorre um cânion com uma cachoeira, um lago com ondas, um monólito espelhado e esferas cromadas. Abra a janela para explorar a cena e ajustar a carga, ou rode sem janela para medir e comparar configurações.
+A GPU benchmark and stress test for Linux, built in Rust with wgpu and egui. Its real-time scene features a canyon, a waterfall, a lake with waves, a mirrored monolith, and chrome spheres. Explore the scene and tune the load in the interactive window, or run headlessly to compare configurations.
 
-![Vista geral do cânion com o lago e a cachoeira ao fundo](docs/screenshots/overview.webp)
+![Wide view of the canyon with a lake and a waterfall in the distance](docs/screenshots/overview.webp)
 
-## Rodar
+## Getting started
 
-A versão foi testada no NixOS com Rust 1.98, Vulkan e PipeWire. O launcher usa o `nix-shell` para carregar as bibliotecas do sistema, o FFmpeg e o player de áudio. Tenha o Rust com Cargo e um driver Vulkan disponíveis. A janela usa Wayland ou X11.
+Tested on NixOS with Rust 1.98, Vulkan, and PipeWire. You need Nix with `nix-shell`, Rust with Cargo, and a Vulkan driver. The launcher loads the system libraries, FFmpeg, and the audio player through `nix-shell`. The window supports Wayland and X11.
 
 ```bash
 git clone git@github.com:Gaok1/cachoeira-gpu-bench.git
@@ -14,59 +14,59 @@ cd cachoeira-gpu-bench
 ./visual
 ```
 
-A janela abre no voo cinemático, com o preset **Alto**. Há seis presets, de `baixo` a `insano`. Use `./visual --preset baixo` para começar com uma carga menor.
+The app starts with a cinematic flythrough on the **High** preset (`alto`). There are six presets, from `baixo` (Low) to `insano` (Insane). Start with `./visual --preset baixo` for a lighter GPU load.
 
-| Tecla | Ação |
+| Key | Action |
 | --- | --- |
-| `1` a `7` | Vai para vista geral, cachoeira, lago, espelho, esferas, grama ou cânion |
-| `C` | Alterna entre câmera livre, órbita e voo cinemático |
-| Botão direito + mouse e `W A S D Q E` | Olha e se move na câmera livre. `Shift` acelera |
-| `F1` / `F11` | Mostra ou oculta a interface / alterna tela cheia |
-| `F8` | Silencia ou reativa o áudio ambiente |
-| `P` | Pausa ou retoma a animação |
-| `F12` | Salva uma captura em `~/Pictures/cachoeira/` |
-| `B` / `Esc` | Inicia / interrompe o benchmark |
+| `1`–`7` | Jump to the overview, waterfall, lake, mirror, spheres, grass, or canyon |
+| `C` | Cycle through cinematic, orbit, and free camera modes |
+| Right mouse button + mouse movement, `W A S D Q E` | Look and move in free camera mode. Hold `Shift` to move faster |
+| `F1` / `F11` | Toggle the interface / toggle fullscreen |
+| `F8` | Mute or unmute ambient audio |
+| `P` | Pause or resume the animation |
+| `F12` | Save a screenshot to `~/Pictures/cachoeira/` |
+| `B` / `Esc` | Start / stop the benchmark |
 
-## Capturas
+## Screenshots
 
-| Cachoeira | Lago |
+| Waterfall | Lake |
 | --- | --- |
-| ![Queda d'água, paredão e respingos](docs/screenshots/waterfall.webp) | ![Ondas e reflexos no lago](docs/screenshots/lake.webp) |
-| **Espelho** | **Esferas** |
-| ![Monólito refletindo a paisagem](docs/screenshots/mirror.webp) | ![Esferas cromadas na margem](docs/screenshots/spheres.webp) |
-| **Grama** | **Cânion** |
-| ![Grama próxima à câmera com o cânion ao fundo](docs/screenshots/grass.webp) | ![Vista do cânion e do rio no alto do paredão](docs/screenshots/canyon.webp) |
+| ![Water cascading past a cliff and splashing into the pool](docs/screenshots/waterfall.webp) | ![Waves and reflections on the lake](docs/screenshots/lake.webp) |
+| **Mirror** | **Spheres** |
+| ![Mirrored monolith reflecting the landscape](docs/screenshots/mirror.webp) | ![Chrome spheres on the shore](docs/screenshots/spheres.webp) |
+| **Grass** | **Canyon** |
+| ![Grass in the foreground with the canyon behind it](docs/screenshots/grass.webp) | ![View of the canyon and the river above the cliff](docs/screenshots/canyon.webp) |
 
-## Medir a GPU
+## Benchmarking
 
-A interface mostra FPS, tempos de CPU e GPU por etapa e módulo, uso de VRAM e os sensores que o driver expõe. Dá para desligar partes da cena, subir a resolução interna e configurar separadamente a carga de compute e a ocupação de VRAM.
+The interface displays FPS, CPU and GPU timings, GPU timings by render pass and module, VRAM usage, and any sensors the driver exposes. You can disable parts of the scene, increase the internal resolution, and tune the compute load and VRAM allocation independently.
 
-Para gerar as capturas e medir sem abrir a janela, rode na raiz do repositório:
+Generate screenshots and measure performance without opening a window. Run this from the repository root:
 
 ```bash
 ./visual --headless --preset alto --width 1920 --height 1080 \
   --shot all --frames 120 --warmup 30 \
-  --screenshot "$PWD/capturas" --json "$PWD/capturas/report.json"
+  --screenshot "$PWD/captures" --json "$PWD/captures/report.json"
 ```
 
-O comando salva os sete enquadramentos e mede os frames na vista geral. Para medir durante o voo da câmera, use `--bench 30`. Para listar os valores configuráveis, use `./visual --list-settings`. Por exemplo, `--set water.fft_size=512` muda a resolução da FFT de ondas.
+This saves all seven shots and measures performance from the overview camera. Use `--bench 30` for a timed run along the cinematic route. Run `./visual --list-settings` to see the available settings. For example, `--set water.fft_size=512` changes the FFT resolution for the waves.
 
-| GPU e configuração | FPS médio | 1% low | GPU por frame |
+| GPU and configuration | Average FPS | 1% low | GPU time per frame |
 | --- | ---: | ---: | ---: |
-| Radeon RX 9060 XT · RADV / Mesa 26.1.8 · Alto · 1920×1080 | 67,0 | 30,8 | 10,75 ms |
+| Radeon RX 9060 XT · RADV / Mesa 26.1.8 · High · 1920×1080 | 67.0 | 30.8 | 10.75 ms |
 
-A rodada acima mediu 120 frames, sem erros de validação do wgpu ou de alocação. O [relatório JSON](docs/benchmarks/rx-9060-xt-alto-1080p.json) inclui os tempos por módulo e etapa, a resolução interna e os sensores disponíveis.
+This run measured 120 frames with zero wgpu validation errors and zero out-of-memory errors. The [JSON report](docs/benchmarks/rx-9060-xt-alto-1080p.json) includes timings by module and render pass, the internal resolution, and available sensor readings.
 
-## Como a cena é montada
+## How the scene is built
 
-- O terreno e os materiais são procedurais. Rochas instanciadas e lâminas de grama geradas na GPU completam a paisagem.
-- O lago usa ondas calculadas por FFT, reflexo planar e refração. A cachoeira combina lâmina d'água, partículas de respingo e névoa.
-- O monólito usa reflexo planar, e as esferas usam cubemap. A atmosfera tem céu e nuvens volumétricas, com pós-processamento que inclui exposição e bloom.
-- Na janela, a queda e a água ganham volume de perto e continuam audíveis de longe. Grama e folhas acompanham o vento da vegetação, com vento ambiente e pássaros ao fundo. O modo headless é silencioso.
+- Terrain and materials are generated procedurally. The scene uses instanced rocks and grass blades generated on the GPU.
+- The lake uses FFT waves, planar reflections, and refraction. The waterfall combines a falling sheet of water, splash particles, and mist.
+- The monolith uses planar reflections, and the spheres use a cubemap. The sky includes volumetric clouds, and post-processing includes exposure and bloom.
+- In the interactive window, the waterfall and lake get louder as you approach and stay audible from farther away. Grass and leaves rustle with the wind, alongside ambient wind and birdsong. Headless runs are silent.
 
-O render, a inicialização da GPU e o profiler estão em [`cachoeira/src/`](cachoeira/src/). Os componentes da cena ficam em [`cachoeira/src/modules/`](cachoeira/src/modules/) e os shaders em [`cachoeira/shaders/`](cachoeira/shaders/). Veja o [guia do crate](cachoeira/README.md) para a referência da CLI, atalhos e créditos dos efeitos sonoros do ElevenLabs.
+The renderer, GPU setup, and profiler live in [`cachoeira/src/`](cachoeira/src/). Scene modules are in [`cachoeira/src/modules/`](cachoeira/src/modules/) and shaders are in [`cachoeira/shaders/`](cachoeira/shaders/). See the [application guide](cachoeira/README.md) for the CLI reference, controls, and ElevenLabs sound credits.
 
-Para rodar os testes na raiz:
+Run the tests from the repository root:
 
 ```bash
 nix-shell cachoeira/shell.nix --run 'cargo test --manifest-path cachoeira/Cargo.toml --release --locked'
