@@ -61,7 +61,7 @@ impl AmbientAudio {
                 "--channels",
                 "2",
                 "--properties",
-                "media.name=Cachoeira",
+                r#"{ application.name = "Cachoeira GPU Bench" node.name = "cachoeira-ambiente" media.name = "Cachoeira" }"#,
                 "-",
             ])
             .stdin(Stdio::piped())
@@ -132,34 +132,37 @@ fn scene_gains(camera: Vec3, world: &World, settings: &Settings) -> [f32; TRACKS
     )
     .length();
     let fall_distance = camera.distance(world::FALL_IMPACT);
-    let fall_near = (fall_distance - 20.0).max(0.0) / 75.0;
+    let fall_near = fall_distance / 135.0;
     let waterfall = if settings.waterfall.enabled {
-        0.36 / (1.0 + fall_near * fall_near)
+        0.12 + 0.20 / (1.0 + fall_near * fall_near)
     } else {
         0.0
     };
     let water = if settings.water.enabled {
-        0.12 * (1.0 - lake_distance / 65.0).clamp(0.0, 1.0)
+        0.045 + 0.09 * (1.0 - lake_distance / 90.0).clamp(0.0, 1.0)
     } else {
         0.0
     };
     let wind_strength = settings.vegetation.wind_strength.clamp(0.0, 2.0);
     let greenery = (1.0 - height / 28.0).clamp(0.0, 1.0);
-    let vegetation = if settings.vegetation.grass_enabled
-        && settings.vegetation.grass_count > 0
-        && ground > world::WATER_LEVEL + 0.2
-    {
-        wind_strength * greenery
+    let vegetation = if settings.vegetation.grass_enabled && settings.vegetation.grass_count > 0 {
+        // Perto do chão seco, o farfalhar se destaca sobre o fundo do cânion.
+        let nearby = if ground > world::WATER_LEVEL + 0.2 {
+            greenery
+        } else {
+            0.0
+        };
+        wind_strength.sqrt() * (0.22 + 0.78 * nearby)
     } else {
         0.0
     };
     [
         waterfall,
         water,
-        0.48 + 0.18 * wind_strength,
+        0.70 + 0.15 * wind_strength,
         1.10 * vegetation,
         0.85 * vegetation,
-        0.06 * greenery,
+        0.045 + 0.045 * greenery,
     ]
 }
 
@@ -262,4 +265,22 @@ fn play(mut output: impl Write, controls: &Controls) -> io::Result<()> {
         output.write_all(&bytes)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ambience_stays_audible_far_from_the_scene() {
+        let mut world = World::new();
+        world.set_heightmap(2, vec![1.0; 4]);
+        let settings = Settings::default();
+        let near = scene_gains(world::FALL_IMPACT, &world, &settings);
+        let far = scene_gains(Vec3::new(600.0, 220.0, 650.0), &world, &settings);
+
+        assert!(far[0] >= near[0] / 3.0 && far[0] < near[0]);
+        assert!(far[1] >= 0.04);
+        assert!(far[2..].iter().all(|&gain| gain > 0.0));
+    }
 }

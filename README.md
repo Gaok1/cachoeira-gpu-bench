@@ -62,7 +62,7 @@ A rodada acima mediu 120 frames, sem erros de validação do wgpu ou de alocaç�
 - O terreno e os materiais são procedurais. Rochas instanciadas e lâminas de grama geradas na GPU completam a paisagem.
 - O lago usa ondas calculadas por FFT, reflexo planar e refração. A cachoeira combina lâmina d'água, partículas de respingo e névoa.
 - O monólito usa reflexo planar, e as esferas usam cubemap. A atmosfera tem céu e nuvens volumétricas, com pós-processamento que inclui exposição e bloom.
-- Na janela, a câmera altera o volume da queda e da água. Grama e folhas acompanham o vento da vegetação, com vento ambiente e pássaros ao fundo. O modo headless é silencioso.
+- Na janela, a queda e a água ganham volume de perto e continuam audíveis de longe. Grama e folhas acompanham o vento da vegetação, com vento ambiente e pássaros ao fundo. O modo headless é silencioso.
 
 O render, a inicialização da GPU e o profiler estão em [`cachoeira/src/`](cachoeira/src/). Os componentes da cena ficam em [`cachoeira/src/modules/`](cachoeira/src/modules/) e os shaders em [`cachoeira/shaders/`](cachoeira/shaders/). Veja o [guia do crate](cachoeira/README.md) para a referência da CLI, atalhos e créditos dos efeitos sonoros do ElevenLabs.
 
